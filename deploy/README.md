@@ -36,6 +36,10 @@ On Babilonia (from the repo root, e.g. `/srv/discord-countdown`):
 sudo mkdir -p /var/www/countdown
 sudo chown "$USER":"$USER" /var/www/countdown
 DEPLOY_DIR=/var/www/countdown ./scripts/build-manager.sh
+
+# Reclaim ~2.6 GB of intermediate target/, node_modules/, and dist/ build caches
+# (keeps ./bin/discord-countdown and ./bin/dates_api.wasm intact)
+./scripts/clean-build.sh --dist
 ```
 
 > **Using a different path off `/`?** Pass `PUBLIC_URL` (with leading and trailing `/`) when building, and update `/countdown` in `deploy/nginx-countdown.conf` to match:
@@ -50,7 +54,7 @@ DEPLOY_DIR=/var/www/countdown ./scripts/build-manager.sh
 
 Ensure the repo root contains:
 
-- `.env` with `BOT_TOKEN` and `CLIENT_ID` (readable by the service user)
+- `.env` in the **repository root** (e.g. `/srv/discord-countdown/.env`) with `BOT_TOKEN` and `CLIENT_ID` — start from `cp .env.example .env` (readable by the service user)
 - `dates/` directory (writable by the `dates-api` service user)
 - Optional `media.txt` if you use the bot's `media` command
 

@@ -1,5 +1,6 @@
-# Rust build artifacts
+# Rust build artifacts & staged runtime binaries
 target/
+bin/
 
 # Trunk & Tailwind build outputs (countdown-manager)
 dist/

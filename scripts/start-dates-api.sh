@@ -6,7 +6,14 @@ cd "$REPO_ROOT"
 
 HOST="${DATES_API_HOST:-127.0.0.1}"
 PORT="${DATES_API_PORT:-19697}"
-WASM="$REPO_ROOT/dates-api/target/wasm32-wasip2/release/dates_api.wasm"
+STAGED_WASM="$REPO_ROOT/bin/dates_api.wasm"
+TARGET_WASM="$REPO_ROOT/dates-api/target/wasm32-wasip2/release/dates_api.wasm"
+
+if [[ -f "$TARGET_WASM" ]] && { [[ ! -f "$STAGED_WASM" ]] || [[ "$TARGET_WASM" -nt "$STAGED_WASM" ]]; }; then
+    WASM="$TARGET_WASM"
+else
+    WASM="$STAGED_WASM"
+fi
 WASMTIME_BIN="${WASMTIME_BIN:-$(command -v wasmtime || true)}"
 
 if [[ -z "$WASMTIME_BIN" || ! -x "$WASMTIME_BIN" ]]; then
