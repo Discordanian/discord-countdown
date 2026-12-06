@@ -1,6 +1,6 @@
 # Discord Countdown Bot (Rust)
 
-Rust rewrite of the Discord countdown bot. See [RUST_REWRITE.md](../RUST_REWRITE.md) for the full game plan.
+Rust implementation of the Discord countdown bot (superseding the original Node.js bot archived in [`../legacy/`](../legacy/)).
 
 ## Requirements
 

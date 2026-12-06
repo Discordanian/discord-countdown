@@ -156,76 +156,16 @@ trunk build --release
 
 ---
 
-## Deploying to Apache
+## Deploying with Nginx (Babilonia)
 
-The app is served as **static files** by Apache. Apache also reverse-proxies
-`/api/` requests to the `dates-api` `wasmtime serve` process running on the
-same host. No Node.js, no SSR server — just a `.wasm` bundle + static assets.
-
-```
-Browser ──HTTPS──▶ Apache :443
-                    │  GET /            → serves dist/index.html
-                    │  GET /*.wasm|js|css → serves dist/pkg/…
-                    └  /api/*           → proxy → wasmtime :19697
-```
-
-### 1. Build the WASM bundle
+The app is served as **static files** by nginx under a path off `/` (default `/countdown/`), and nginx reverse-proxies `/countdown/api/` to the `dates-api` `wasmtime serve` process on `127.0.0.1:19697`.
 
 ```bash
-cd countdown-manager/
-npm install          # install tailwindcss (first time only)
-trunk build --release
-# Output: countdown-manager/dist/
+# Build for /countdown/ and sync dist/ to /var/www/countdown
+PUBLIC_URL=/countdown/ DEPLOY_DIR=/var/www/countdown ../scripts/build-manager.sh
 ```
 
-### 2. Deploy static files
-
-Copy `dist/` to the server path referenced in `deploy/apache.conf`
-(default: `/var/www/countdown-manager/dist`):
-
-```bash
-rsync -av --delete dist/ user@server:/var/www/countdown-manager/dist/
-```
-
-### 3. Install and start dates-api as a systemd service
-
-The `deploy/dates-api.service` unit keeps `wasmtime serve` running and
-restarts it automatically on failure. Edit `User`, `Group`, and
-`WorkingDirectory` to match your server layout, then:
-
-```bash
-sudo cp deploy/dates-api.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now dates-api
-sudo systemctl status dates-api   # confirm it's running on 127.0.0.1:19697
-```
-
-### 4. Configure Apache
-
-Enable the required modules (Debian/Ubuntu):
-
-```bash
-sudo a2enmod proxy proxy_http headers rewrite ssl
-```
-
-Install the site config:
-
-```bash
-sudo cp deploy/apache.conf /etc/apache2/sites-available/countdown-manager.conf
-# Edit ServerName, DocumentRoot, and SSL cert paths first:
-sudo nano /etc/apache2/sites-available/countdown-manager.conf
-
-sudo a2ensite countdown-manager
-sudo apache2ctl configtest   # must say "Syntax OK"
-sudo systemctl reload apache2
-```
-
-### Files in `deploy/`
-
-| File | Purpose |
-|---|---|
-| `apache.conf` | VirtualHost — serves `dist/`, proxies `/api/` → `:19697` |
-| `dates-api.service` | systemd unit — runs `wasmtime serve` on loopback port 19697 |
+See [`../deploy/README.md`](../deploy/README.md) and [`../deploy/nginx-countdown.conf`](../deploy/nginx-countdown.conf) for the complete nginx + `systemd` setup on Babilonia. (The original Apache VirtualHost config has been archived in [`../legacy/apache.conf`](../legacy/apache.conf).)
 
 ---
 

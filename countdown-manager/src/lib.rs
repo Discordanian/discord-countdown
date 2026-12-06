@@ -373,7 +373,7 @@ fn parse_ymd(s: &str) -> Option<i64> {
 // ── API calls ────────────────────────────────────────────────────────────────
 
 async fn fetch_dates() -> Result<Vec<DateEntry>, String> {
-    let resp = Request::get("/api/dates")
+    let resp = Request::get("api/dates")
         .send()
         .await
         .map_err(|_| "Service unavailable — could not connect to the dates API.".to_string())?;
@@ -388,7 +388,7 @@ async fn fetch_dates() -> Result<Vec<DateEntry>, String> {
 }
 
 async fn create_date(key: &str, label: &str) -> Result<(), String> {
-    let resp = Request::post(&format!("/api/dates/{key}"))
+    let resp = Request::post(&format!("api/dates/{key}"))
         .body(label.trim())
         .map_err(|_| "Failed to build request.".to_string())?
         .send()
@@ -406,7 +406,7 @@ async fn create_date(key: &str, label: &str) -> Result<(), String> {
 }
 
 async fn delete_date(key: &str) -> Result<(), String> {
-    let resp = Request::delete(&format!("/api/dates/{key}"))
+    let resp = Request::delete(&format!("api/dates/{key}"))
         .send()
         .await
         .map_err(|_| "Service unavailable — could not reach the dates API.".to_string())?;
