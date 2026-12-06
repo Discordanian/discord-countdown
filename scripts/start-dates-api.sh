@@ -40,6 +40,7 @@ fi
 
 exec "$WASMTIME_BIN" serve \
     --addr "${HOST}:${PORT}" \
+    -S cli \
     -S cli-exit-with-code \
     --dir "$REPO_ROOT/dates::/dates" \
     "$WASM"
