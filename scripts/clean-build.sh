@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stages compiled runtime artifacts into ./bin/ (if present in target/) and
-# removes heavy intermediate build directories (~2.6 GB of target/ + node_modules/).
+# removes heavy intermediate build directories (~2.6 GB of target/).
 # Pass --dist to also remove countdown-manager/dist/ after deploying it to nginx.
 set -euo pipefail
 
@@ -13,7 +13,7 @@ for arg in "$@"; do
         --dist) CLEAN_DIST=true ;;
         -h|--help)
             echo "Usage: $0 [--dist]"
-            echo "  Stages release deliverables into ./bin/ and deletes target/ and node_modules/."
+            echo "  Stages release deliverables into ./bin/ and deletes target/ directories."
             echo "  --dist   Also remove countdown-manager/dist/ (use after syncing to DEPLOY_DIR)."
             exit 0
             ;;
@@ -43,9 +43,7 @@ echo "==> Removing intermediate build directories..."
 rm -rf \
     "$REPO_ROOT/discord-countdown-rs/target" \
     "$REPO_ROOT/dates-api/target" \
-    "$REPO_ROOT/countdown-manager/target" \
-    "$REPO_ROOT/countdown-manager/node_modules" \
-    "$REPO_ROOT/countdown-manager/style/output.css"
+    "$REPO_ROOT/countdown-manager/target"
 
 if [[ "$CLEAN_DIST" == true ]]; then
     rm -rf "$REPO_ROOT/countdown-manager/dist"

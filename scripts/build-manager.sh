@@ -9,11 +9,6 @@ PUBLIC_URL="${PUBLIC_URL:-/countdown/}"
 
 cd "$MANAGER_DIR"
 
-if [[ ! -d "$MANAGER_DIR/node_modules" ]]; then
-    echo "==> Installing Tailwind CSS CLI dependencies..."
-    npm ci
-fi
-
 echo "==> Building countdown-manager with PUBLIC_URL=${PUBLIC_URL} ..."
 trunk build --release --public-url "$PUBLIC_URL"
 

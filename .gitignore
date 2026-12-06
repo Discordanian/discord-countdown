@@ -2,10 +2,8 @@
 target/
 bin/
 
-# Trunk & Tailwind build outputs (countdown-manager)
+# Trunk build output (countdown-manager)
 dist/
-countdown-manager/style/output.css
-node_modules/
 
 # WASI / wasm-pkg tooling
 # wkg.lock is intentionally committed to pin WASI interface versions
