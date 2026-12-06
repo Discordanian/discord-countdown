@@ -58,8 +58,8 @@ See [`dates-api/README.md`](dates-api/README.md) for WASI build steps (`wkg` + `
 # Local development (proxies /api/ to 127.0.0.1:19697):
 cd countdown-manager && trunk serve --port 8000 --open
 
-# Production build for nginx under /countdown/ (and optional sync to DEPLOY_DIR):
-PUBLIC_URL=/countdown/ DEPLOY_DIR=/var/www/countdown ./scripts/build-manager.sh
+# Production build for nginx under /countdown/ (served directly from countdown-manager/dist/):
+PUBLIC_URL=/countdown/ ./scripts/build-manager.sh
 ```
 
 See [`countdown-manager/README.md`](countdown-manager/README.md) for frontend details and [`deploy/README.md`](deploy/README.md) for Babilonia `nginx` + `systemd` setup.

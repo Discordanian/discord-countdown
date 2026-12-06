@@ -158,11 +158,11 @@ trunk build --release
 
 ## Deploying with Nginx (Babilonia)
 
-The app is served as **static files** by nginx under a path off `/` (default `/countdown/`), and nginx reverse-proxies `/countdown/api/` to the `dates-api` `wasmtime serve` process on `127.0.0.1:19697`.
+The app is served as **static files** by nginx directly from `/home/kurt/src/discord-countdown/countdown-manager/dist/` under a path off `/` (default `/countdown/`), and nginx reverse-proxies `/countdown/api/` to the `dates-api` `wasmtime serve` process on `127.0.0.1:19697`.
 
 ```bash
-# Build for /countdown/ and sync dist/ to /var/www/countdown
-PUBLIC_URL=/countdown/ DEPLOY_DIR=/var/www/countdown ../scripts/build-manager.sh
+# Build for /countdown/ directly into countdown-manager/dist/
+PUBLIC_URL=/countdown/ ../scripts/build-manager.sh
 ```
 
 See [`../deploy/README.md`](../deploy/README.md) and [`../deploy/nginx-countdown.conf`](../deploy/nginx-countdown.conf) for the complete nginx + `systemd` setup on Babilonia. (The original Apache VirtualHost config has been archived in [`../legacy/apache.conf`](../legacy/apache.conf).)

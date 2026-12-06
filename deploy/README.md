@@ -1,5 +1,7 @@
 # Deploying on Babilonia (Nginx + systemd)
 
+Everything runs directly out of `/home/kurt/src/discord-countdown` as user `kurt` (matching `/home/kurt/src/audio-book-server`), with no separate `/var/www` copy needed.
+
 ## Architecture
 
 ```
@@ -7,12 +9,12 @@ Browser
   │
   ▼
 nginx (existing server block on Babilonia)
-  ├── /countdown/       ──▶ static files in /var/www/countdown/ (Leptos WASM + CSS)
+  ├── /countdown/       ──▶ alias ──▶ /home/kurt/src/discord-countdown/countdown-manager/dist/
   └── /countdown/api/*  ──▶ proxy ──▶ 127.0.0.1:19697 (dates-api.service)
                                             │
                                        reads/writes
                                             ▼
-                                    /srv/discord-countdown/dates/
+                             /home/kurt/src/discord-countdown/dates/
                                             ▲
                                           reads
                                             │
@@ -20,51 +22,45 @@ nginx (existing server block on Babilonia)
                                  (outbound to Discord Gateway)
 ```
 
-`countdown-manager` compiles to static HTML/JS/CSS/WASM, so nginx serves it directly — only `dates-api` and `discord-countdown` run as background processes.
+`countdown-manager` compiles to static HTML/JS/CSS/WASM, so nginx serves `countdown-manager/dist/` directly — only `dates-api` and `discord-countdown` run as background processes.
 
 ---
 
-## 1. Build All Components & Stage Frontend Assets
-
-On Babilonia (from the repo root, e.g. `/srv/discord-countdown`):
+## 1. Build & Clean in `/home/kurt/src/discord-countdown`
 
 ```bash
-# Build discord-countdown-rs, dates-api (wasm32-wasip2), and countdown-manager (browser WASM)
+cd /home/kurt/src/discord-countdown
 ./scripts/build-all.sh
 
-# Stage static frontend assets where nginx serves /countdown/
-sudo mkdir -p /var/www/countdown
-sudo chown "$USER":"$USER" /var/www/countdown
-DEPLOY_DIR=/var/www/countdown ./scripts/build-manager.sh
-
-# Reclaim ~2.6 GB of intermediate target/, node_modules/, and dist/ build caches
-# (keeps ./bin/discord-countdown and ./bin/dates_api.wasm intact)
-./scripts/clean-build.sh --dist
+# Optional: reclaim ~2.6 GB of target/ and node_modules/ build caches.
+# Keeps ./bin/discord-countdown, ./bin/dates_api.wasm, and countdown-manager/dist/ in place!
+./scripts/clean-build.sh
 ```
 
-> **Using a different path off `/`?** Pass `PUBLIC_URL` (with leading and trailing `/`) when building, and update `/countdown` in `deploy/nginx-countdown.conf` to match:
+> **Using a different path off `/`?** Pass `PUBLIC_URL` (with leading and trailing `/`) when building, and update `/countdown` in [`nginx-countdown.conf`](nginx-countdown.conf) to match:
 >
 > ```bash
-> PUBLIC_URL=/timers/ DEPLOY_DIR=/var/www/timers ./scripts/build-manager.sh
+> PUBLIC_URL=/timers/ ./scripts/build-manager.sh
 > ```
 
 ---
 
 ## 2. Configure Secrets & Data
 
-Ensure the repo root contains:
+Create `.env` in the **repository root** (`/home/kurt/src/discord-countdown/.env`):
 
-- `.env` in the **repository root** (e.g. `/srv/discord-countdown/.env`) with `BOT_TOKEN` and `CLIENT_ID` — start from `cp .env.example .env` (readable by the service user)
-- `dates/` directory (writable by the `dates-api` service user)
-- Optional `media.txt` if you use the bot's `media` command
+```bash
+cp .env.example .env
+# Fill in BOT_TOKEN and CLIENT_ID
+```
 
-In [`dates-api.service`](dates-api.service) and [`discord-countdown.service`](discord-countdown.service), update `User`, `Group`, and `/srv/discord-countdown` to match Babilonia (for example `http` on Arch Linux, `www-data` on Debian/Ubuntu, or your own login user).
+The bot also reads `./dates/` and (optionally) `./media.txt` from `/home/kurt/src/discord-countdown/`.
 
 ---
 
-## 3. Start the Services
+## 3. Start the Services as `kurt`
 
-### Option A — `systemd` (recommended on Babilonia)
+### Option A — `systemd` system services (runs as `User=kurt`)
 
 ```bash
 sudo cp deploy/dates-api.service /etc/systemd/system/
@@ -77,6 +73,8 @@ sudo systemctl status dates-api discord-countdown
 journalctl -u dates-api -u discord-countdown -f
 ```
 
+> **Prefer rootless `systemctl --user`?** Copy both `.service` files into `~/.config/systemd/user/`, remove the `User=kurt` and `Group=kurt` lines, and run `systemctl --user enable --now dates-api discord-countdown` (plus `sudo loginctl enable-linger kurt` so they start at boot).
+
 ### Option B — Run directly with the startup scripts
 
 ```bash
@@ -88,27 +86,28 @@ journalctl -u dates-api -u discord-countdown -f
 
 ## 4. Coordinate with Nginx on Babilonia
 
-1. Copy the location snippet into nginx:
-
-   ```bash
-   sudo mkdir -p /etc/nginx/snippets
-   sudo cp deploy/nginx-countdown.conf /etc/nginx/snippets/
-   ```
-
-2. Add a single `include` line inside Babilonia's existing `server { ... }` block:
+1. Add one `include` line inside Babilonia's existing `server { ... }` block (either directly from the repo or copied into `/etc/nginx/snippets/`):
 
    ```nginx
-   include /etc/nginx/snippets/nginx-countdown.conf;
+   include /home/kurt/src/discord-countdown/deploy/nginx-countdown.conf;
    ```
 
-3. Confirm nginx knows the WASM MIME type (standard on modern nginx):
+2. Verify WASM MIME support and that nginx can traverse to `countdown-manager/dist/`:
 
    ```bash
    grep wasm /etc/nginx/mime.types
    # Expected: application/wasm wasm;
+
+   namei -l /home/kurt/src/discord-countdown/countdown-manager/dist/index.html
    ```
 
-4. Validate and reload nginx:
+   If `/home/kurt` is mode `700` and nginx gets `403`, allow traverse (`x`) without exposing directory listings:
+
+   ```bash
+   chmod o+x /home/kurt
+   ```
+
+3. Validate and reload nginx:
 
    ```bash
    sudo nginx -t

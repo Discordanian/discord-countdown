@@ -1,10 +1,12 @@
 # systemd unit for the dates-api wasmtime service on Babilonia.
 #
-# Adjust User, Group, and the /srv/discord-countdown path below to match
-# where the repository is checked out on Babilonia, then install with:
+# Install as a system service (runs as user `kurt`):
 #   sudo cp deploy/dates-api.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now dates-api
+#
+# (If installing under ~/.config/systemd/user/ with `systemctl --user`,
+#  remove the User= and Group= lines below.)
 
 [Unit]
 Description=Discord Countdown dates-api (wasmtime WASI HTTP service)
@@ -12,13 +14,14 @@ After=network.target
 
 [Service]
 Type=simple
-User=http
-Group=http
+User=kurt
+Group=kurt
 
-WorkingDirectory=/srv/discord-countdown
+WorkingDirectory=/home/kurt/src/discord-countdown
+Environment="PATH=/home/kurt/.wasmtime/bin:/home/kurt/.cargo/bin:/usr/local/bin:/usr/bin:/bin"
 Environment=DATES_API_HOST=127.0.0.1
 Environment=DATES_API_PORT=19697
-ExecStart=/srv/discord-countdown/scripts/start-dates-api.sh
+ExecStart=/home/kurt/src/discord-countdown/scripts/start-dates-api.sh
 
 Restart=on-failure
 RestartSec=5s
@@ -26,7 +29,7 @@ RestartSec=5s
 PrivateTmp=true
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/srv/discord-countdown/dates
+ReadWritePaths=/home/kurt/src/discord-countdown/dates
 
 [Install]
 WantedBy=multi-user.target

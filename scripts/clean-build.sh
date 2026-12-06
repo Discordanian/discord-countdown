@@ -56,5 +56,5 @@ echo "==> Cleanup complete! Kept runtime deliverables:"
 [[ -x "$BIN_DIR/discord-countdown" ]] && ls -lh "$BIN_DIR/discord-countdown" || echo "  (warning: bin/discord-countdown not built yet)"
 [[ -f "$BIN_DIR/dates_api.wasm" ]]    && ls -lh "$BIN_DIR/dates_api.wasm"    || echo "  (warning: bin/dates_api.wasm not built yet)"
 if [[ -d "$REPO_ROOT/countdown-manager/dist" ]]; then
-    echo "  countdown-manager/dist/ (pass --dist to remove after deploying to /var/www/countdown)"
+    echo "  countdown-manager/dist/ (kept in-place for nginx; pass --dist only if copied elsewhere)"
 fi

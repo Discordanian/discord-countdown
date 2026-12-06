@@ -25,4 +25,4 @@ cp -p "$REPO_ROOT/dates-api/target/wasm32-wasip2/release/dates_api.wasm" "$BIN_D
 
 echo "==> All builds complete! Staged deliverables in $BIN_DIR:"
 ls -lh "$BIN_DIR/discord-countdown" "$BIN_DIR/dates_api.wasm"
-echo "    Tip: run ./scripts/clean-build.sh (--dist) after deploying to reclaim ~2.6 GB of build cache."
+echo "    Tip: run ./scripts/clean-build.sh to reclaim ~2.6 GB of build cache (keeps ./bin/ and countdown-manager/dist/)."

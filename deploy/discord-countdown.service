@@ -1,11 +1,13 @@
 # systemd unit for the Discord countdown bot (discord-countdown-rs) on Babilonia.
 #
-# Adjust User, Group, and the /srv/discord-countdown path below to match
-# where the repository is checked out on Babilonia, ensure .env exists with
-# BOT_TOKEN and CLIENT_ID, then install with:
+# Ensure /home/kurt/src/discord-countdown/.env exists with BOT_TOKEN and CLIENT_ID,
+# then install as a system service (runs as user `kurt`):
 #   sudo cp deploy/discord-countdown.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now discord-countdown
+#
+# (If installing under ~/.config/systemd/user/ with `systemctl --user`,
+#  remove the User= and Group= lines below.)
 
 [Unit]
 Description=Discord Countdown Bot (Rust)
@@ -14,12 +16,12 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=http
-Group=http
+User=kurt
+Group=kurt
 
-WorkingDirectory=/srv/discord-countdown
-EnvironmentFile=/srv/discord-countdown/.env
-ExecStart=/srv/discord-countdown/scripts/start-bot.sh
+WorkingDirectory=/home/kurt/src/discord-countdown
+EnvironmentFile=/home/kurt/src/discord-countdown/.env
+ExecStart=/home/kurt/src/discord-countdown/scripts/start-bot.sh
 
 Restart=on-failure
 RestartSec=5s
